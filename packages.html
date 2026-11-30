@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destinations &amp; Tour Packages — TravelEase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-logo">TravelEase</a>
+      <span class="brand-tagline">Ashiraa Vacation Tours &amp; Travel</span>
+    </div>
+
+    <nav aria-label="Main Navigation">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="packages.html" aria-current="page">Destinations &amp; Packages</a></li>
+        <li><a href="cost-estimator.html">Cost Estimator</a></li>
+        <li class="role-customer-only"><a href="my-bookings.html">My Bookings</a></li>
+        <li class="role-admin-only"><a href="admin-dashboard.html">Admin Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <span class="role-badge">Role: Customer</span>
+      <a href="login.html" class="btn-primary">Login / Register</a>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Home</a></li>
+        <li aria-current="page">Destinations &amp; Tour Packages</li>
+      </ol>
+    </nav>
+
+    <section class="page-header">
+      <h1>Explore Destinations &amp; Tour Packages</h1>
+      <p>Browse available packages, compare transport choices, or estimate your group cost.</p>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="filter-section" aria-label="Filter Packages">
+      <form class="filter-bar">
+        <label for="filter-region">State / Region</label>
+        <select id="filter-region" name="region">
+          <option value="all">All States</option>
+          <option value="terengganu">Terengganu</option>
+          <option value="melaka">Melaka</option>
+          <option value="selangor">Selangor</option>
+          <option value="kl">Kuala Lumpur</option>
+        </select>
+
+        <label for="filter-transport">Transport Mode</label>
+        <select id="filter-transport" name="transport">
+          <option value="all">All Transport</option>
+          <option value="bus">Tourist Bus (40-Seater)</option>
+          <option value="van">Private Van</option>
+          <option value="rail">Express Rail / Transit</option>
+        </select>
+
+        <button type="submit" class="btn-primary">Apply Filter</button>
+      </form>
+    </section>
+
+    <!-- Tour Package Cards -->
+    <section class="catalog-section" aria-label="Tour Package List">
+      <div class="cards-grid">
+        <article class="card">
+          <h2>Redang Island Expedition (3D2N)</h2>
+          <p><strong>Destination:</strong> Redang Island, Terengganu</p>
+          <p><strong>Default Transport:</strong> 40-Seater Bus + Ferry</p>
+          <p class="price">RM 420.00 / person</p>
+          <div class="card-actions">
+            <a href="cost-estimator.html" class="btn-secondary">Estimate Cost</a>
+            <!-- Member 2 will link Booking Form page here -->
+            <a href="booking-form.html" class="btn-primary">Book Now</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>A'Famosa Heritage Tour (1 Day)</h2>
+          <p><strong>Destination:</strong> Melaka Historical City</p>
+          <p><strong>Default Transport:</strong> Private Van</p>
+          <p class="price">RM 180.00 / person</p>
+          <div class="card-actions">
+            <a href="cost-estimator.html" class="btn-secondary">Estimate Cost</a>
+            <a href="booking-form.html" class="btn-primary">Book Now</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Batu Caves Cultural Pilgrimage</h2>
+          <p><strong>Destination:</strong> Gombak, Selangor</p>
+          <p><strong>Default Transport:</strong> Express Shuttle</p>
+          <p class="price">RM 140.00 / person</p>
+          <div class="card-actions">
+            <a href="cost-estimator.html" class="btn-secondary">Estimate Cost</a>
+            <a href="booking-form.html" class="btn-primary">Book Now</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TravelEase — Ashiraa Vacation Tours &amp; Travel.</p>
+  </footer>
+</body>
+</html>

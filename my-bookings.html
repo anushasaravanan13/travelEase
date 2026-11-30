@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — TravelEase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-logo">TravelEase</a>
+      <span class="brand-tagline">Ashiraa Vacation Tours &amp; Travel</span>
+    </div>
+
+    <nav aria-label="Main Navigation">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="packages.html">Destinations &amp; Packages</a></li>
+        <li><a href="cost-estimator.html">Cost Estimator</a></li>
+        <li class="role-customer-only"><a href="my-bookings.html" aria-current="page">My Bookings</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <span class="role-badge">Role: Customer</span>
+      <a href="index.html" class="btn-secondary">Logout</a>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Home</a></li>
+        <li aria-current="page">My Bookings</li>
+      </ol>
+    </nav>
+
+    <section class="page-header">
+      <h1>My Bookings</h1>
+      <p>View your reservation status, update pre-departure passenger details, or download your PDF confirmation receipt.</p>
+    </section>
+
+    <section class="table-section" aria-label="Customer Bookings Table">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking Ref</th>
+              <th>Tour Package</th>
+              <th>Travel Date</th>
+              <th>Group Size</th>
+              <th>Estimated Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#TE-MY-9042</td>
+              <td>Redang Island Expedition</td>
+              <td>2026-11-02</td>
+              <td>3 Pax</td>
+              <td>RM 1,260.00</td>
+              <td><span class="status-confirmed">Confirmed</span></td>
+              <td>
+                <a href="booking-form.html">Edit Details</a> |
+                <button type="button">Download PDF Receipt</button>
+              </td>
+            </tr>
+            <tr>
+              <td>#TE-MY-8819</td>
+              <td>A'Famosa Heritage Tour</td>
+              <td>2026-11-08</td>
+              <td>2 Pax</td>
+              <td>RM 360.00</td>
+              <td><span class="status-pending">Pending</span></td>
+              <td>
+                <a href="booking-form.html">Edit Details</a> |
+                <button type="button">Cancel Booking</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TravelEase — Payment is settled offline directly with Ashiraa Vacation Tours &amp; Travel.</p>
+  </footer>
+</body>
+</html>
