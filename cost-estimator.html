@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Cost Estimator — TravelEase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-logo">TravelEase</a>
+      <span class="brand-tagline">Ashiraa Vacation Tours &amp; Travel</span>
+    </div>
+
+    <nav aria-label="Main Navigation">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="packages.html">Destinations &amp; Packages</a></li>
+        <li><a href="cost-estimator.html" aria-current="page">Cost Estimator</a></li>
+        <li class="role-customer-only"><a href="my-bookings.html">My Bookings</a></li>
+        <li class="role-admin-only"><a href="admin-dashboard.html">Admin Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <span class="role-badge">Role: Customer</span>
+      <a href="login.html" class="btn-primary">Login / Register</a>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Home</a></li>
+        <li aria-current="page">Travel Cost Estimator</li>
+      </ol>
+    </nav>
+
+    <section class="page-header">
+      <h1>Travel Cost Estimator</h1>
+      <p>Formula: <strong>Total Cost = (Package Base Price &times; Group Size) + Transport Option Cost</strong></p>
+    </section>
+
+    <section class="estimator-layout" aria-label="Cost Calculation">
+      <!-- Estimator Inputs -->
+      <article class="card">
+        <h2>Trip Parameters</h2>
+        <form id="estimatorForm">
+          <div class="form-group">
+            <label for="packageSelect">Select Tour Package</label>
+            <select id="packageSelect" name="package_id" required>
+              <option value="420">Redang Island Expedition — RM 420.00 / pax</option>
+              <option value="180">A'Famosa Heritage Tour — RM 180.00 / pax</option>
+              <option value="140">Batu Caves Pilgrimage — RM 140.00 / pax</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="groupSize">Group Size (Number of Travelers)</label>
+            <input id="groupSize" name="group_size" type="number" min="1" value="2" required />
+          </div>
+
+          <div class="form-group">
+            <label for="transportSelect">Transport Option</label>
+            <select id="transportSelect" name="transport_id" required>
+              <option value="0">Standard Included Transport — RM 0.00</option>
+              <option value="150">Private Van Upgrade — RM 150.00</option>
+              <option value="80">Express Rail Pass — RM 80.00</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">Calculate Estimate</button>
+        </form>
+      </article>
+
+      <!-- Itemized Breakdown Summary -->
+      <article class="card" aria-live="polite">
+        <h2>Estimated Cost Breakdown</h2>
+        <p>Package Subtotal: <strong>RM 840.00</strong></p>
+        <p>Transport Option Cost: <strong>RM 0.00</strong></p>
+        <hr />
+        <p class="total-amount">Estimated Total: <strong>RM 840.00</strong></p>
+        <p class="note">Note: Estimate only. No booking is saved until you submit the Booking Form.</p>
+        <a href="booking-form.html" class="btn-primary">Proceed to Booking</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TravelEase — Ashiraa Vacation Tours &amp; Travel.</p>
+  </footer>
+</body>
+</html>

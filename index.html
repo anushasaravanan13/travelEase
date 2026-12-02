@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelEase — Ashiraa Vacation Tours &amp; Travel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-logo">TravelEase</a>
+      <span class="brand-tagline">Ashiraa Vacation Tours &amp; Travel</span>
+    </div>
+
+    <nav aria-label="Main Navigation">
+      <ul class="nav-links">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="packages.html">Destinations &amp; Packages</a></li>
+        <li><a href="cost-estimator.html">Cost Estimator</a></li>
+        <li class="role-customer-only"><a href="my-bookings.html">My Bookings</a></li>
+        <li class="role-admin-only"><a href="admin-dashboard.html">Admin Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <span class="role-badge">Role: Customer</span>
+      <!-- Member 2 will link Login / Register form page here -->
+      <a href="login.html" class="btn-primary">Login / Register</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Hero Search">
+      <h1>Discover Your Next Adventure</h1>
+      <p>Curated vacation packages, transport comparison, and instant travel cost estimates across Malaysia.</p>
+
+      <form class="search-bar" action="packages.html" method="get">
+        <label for="search-destination">Destination</label>
+        <input id="search-destination" name="destination" type="text" placeholder="e.g., Redang Island, Melaka" />
+
+        <label for="search-style">Travel Style</label>
+        <select id="search-style" name="style">
+          <option value="">All Styles</option>
+          <option value="beach">Beach &amp; Island</option>
+          <option value="heritage">Heritage &amp; Culture</option>
+          <option value="city">City Tour</option>
+        </select>
+
+        <label for="search-date">Travel Date</label>
+        <input id="search-date" name="date" type="date" />
+
+        <button type="submit" class="btn-primary">Search Trips</button>
+      </form>
+    </section>
+
+    <section class="featured-section" aria-label="Featured Destinations">
+      <h2>Featured Destinations</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <span class="badge">Trending</span>
+          <h3>Redang Island, Terengganu</h3>
+          <p>3D2N snorkeling and island getaway with ferry and shuttle options.</p>
+          <p class="price">From RM 420.00 / pax</p>
+          <a href="packages.html" class="btn-secondary">View Packages</a>
+        </article>
+
+        <article class="card">
+          <span class="badge">Historical Landmark</span>
+          <h3>A'Famosa Heritage Trail, Melaka</h3>
+          <p>Full-day guided historical tour with private van or coach transport.</p>
+          <p class="price">From RM 180.00 / pax</p>
+          <a href="packages.html" class="btn-secondary">View Packages</a>
+        </article>
+
+        <article class="card">
+          <span class="badge">City Icon</span>
+          <h3>Petronas Twin Towers &amp; KL City</h3>
+          <p>Scenic city landmarks with public rail or private car transfer options.</p>
+          <p class="price">From RM 150.00 / pax</p>
+          <a href="packages.html" class="btn-secondary">View Packages</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TravelEase — Ashiraa Vacation Tours &amp; Travel. Note: All payments are arranged offline.</p>
+  </footer>
+</body>
+</html>
