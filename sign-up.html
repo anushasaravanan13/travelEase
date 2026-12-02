@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Sign up new Account</title>
+    <link rel="stylesheet" href="loginstyle.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="brand">
+            <a href="index.html" class="brand-logo">TravelEase</a>
+            <span class="brand-tagline">Ashiraa Vacation Tours &amp; Travel</span>
+        </div>
+    </header>
+
+    <main>
+        <h2>Sign up</h2>
+        <form action="sign-up.html" method="post">
+            <label for="email">E-mail</label>
+            <input required type="email" name="email" id="email"><br>
+            <label for="password">Password</label>
+            <input required type="password" name="password" id="password"><br>
+            <label for="confirm-password">Confirm password</label>
+            <input required type="password" name="confirm-password" id="confirm-password">
+            <button type="submit">Submit</button>
+        </form>
+    </main>
+
+    <div>
+        <h4>Already have an account?</h4>
+        <a href="login.html">Login now!</a>
+    </div>
+</body>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $("document").ready(function () {
+        const $email = $("#email");
+        const $password = $("#password");
+
+        // Restore saved values on load
+        if (localStorage.getItem("travelease_email")) {
+            $email.val(localStorage.getItem("travelease_email"));
+        }
+        if (localStorage.getItem("travelease_password")) {
+            $password.val(localStorage.getItem("travelease_password"));
+        }
+        if (localStorage.getItem("travelease_confirm_password")) {
+            $("#confirm-password").val(localStorage.getItem("travelease_confirm_password"));
+        }
+
+        // Save as the user types
+        $email.on("input", function () {
+            localStorage.setItem("travelease_email", $(this).val());
+        });
+        $password.on("input", function () {
+            localStorage.setItem("travelease_password", $(this).val());
+        });
+        $confirmPassword.on("input", function () {
+            localStorage.setItem("travelease_confirm_password", $(this).val());
+        });
+
+        // Confirm password validation
+        const $confirmPassword = $("#confirm-password");
+        if ($confirmPassword.length) {
+            $confirmPassword.on("input", function () {
+                const passwordValue = $password.val();
+                const confirmPasswordValue = $(this).val();
+                if (passwordValue !== confirmPasswordValue) {
+                    $(this)[0].setCustomValidity("Passwords do not match.");
+                } else {
+                    $(this)[0].setCustomValidity("");
+                }
+            });
+        }
+    });
+</script>
+
+</html>

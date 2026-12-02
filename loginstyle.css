@@ -1,0 +1,150 @@
+/* Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Header & Branding */
+.site-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.brand-logo {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0284c7;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.brand-tagline {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Login Card */
+main {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    padding: 32px;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 10px 25px rgba(2, 132, 199, 0.08);
+    border: 1px solid #e2e8f0;
+    border-bottom: none;
+}
+
+main h2 {
+    font-size: 1.5rem;
+    color: #0f172a;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Hide the <br> tag so spacing can be controlled cleanly via CSS */
+main br {
+    display: none;
+}
+
+label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: #0f172a;
+    background-color: #f8fafc;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: #0284c7;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+/* Remove bottom margin from the last input */
+input[type="password"] {
+    margin-bottom: 0;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background-color: #0284c7;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    margin-top: 15px;
+}
+
+/* Sign-up Footer Box (Attached seamlessly to the bottom of <main>) */
+body > div {
+    background-color: #f8fafc;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px 32px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 10px 25px rgba(2, 132, 199, 0.08);
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+body > div h4 {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+body > div a {
+    display: inline-block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0284c7;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+body > div a:hover {
+    color: #0369a1;
+    text-decoration: underline;
+}
