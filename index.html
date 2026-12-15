@@ -49,6 +49,7 @@
 
         <label for="search-date">Travel Date</label>
         <input id="search-date" name="date" type="date" />
+        <span class="field-error" id="searchDateError" role="alert"></span>
 
         <button type="submit" class="btn-primary">Search Trips</button>
       </form>
@@ -61,7 +62,11 @@
           <span class="badge">Trending</span>
           <h3>Redang Island, Terengganu</h3>
           <p>3D2N snorkeling and island getaway with ferry and shuttle options.</p>
-          <p class="price">From RM 420.00 / pax</p>
+          <div class="pricing-breakdown">
+            <p class="price-adult"><strong>Adult:</strong> From RM 420.00</p>
+            <p class="price-child"><strong>Child:</strong> From RM 280.00</p>
+          </div>
+          <p class="daily-capacity"><strong>Daily Capacity:</strong> 50 passengers</p>
           <a href="packages.html" class="btn-secondary">View Packages</a>
         </article>
 
@@ -69,7 +74,11 @@
           <span class="badge">Historical Landmark</span>
           <h3>A'Famosa Heritage Trail, Melaka</h3>
           <p>Full-day guided historical tour with private van or coach transport.</p>
-          <p class="price">From RM 180.00 / pax</p>
+          <div class="pricing-breakdown">
+            <p class="price-adult"><strong>Adult:</strong> From RM 180.00</p>
+            <p class="price-child"><strong>Child:</strong> From RM 120.00</p>
+          </div>
+          <p class="daily-capacity"><strong>Daily Capacity:</strong> 40 passengers</p>
           <a href="packages.html" class="btn-secondary">View Packages</a>
         </article>
 
@@ -77,7 +86,11 @@
           <span class="badge">City Icon</span>
           <h3>Petronas Twin Towers &amp; KL City</h3>
           <p>Scenic city landmarks with public rail or private car transfer options.</p>
-          <p class="price">From RM 150.00 / pax</p>
+          <div class="pricing-breakdown">
+            <p class="price-adult"><strong>Adult:</strong> From RM 150.00</p>
+            <p class="price-child"><strong>Child:</strong> From RM 100.00</p>
+          </div>
+          <p class="daily-capacity"><strong>Daily Capacity:</strong> 35 passengers</p>
           <a href="packages.html" class="btn-secondary">View Packages</a>
         </article>
       </div>
