@@ -39,7 +39,7 @@
 
     <section class="page-header">
       <h1>Travel Cost Estimator</h1>
-      <p>Formula: <strong>Total Cost = (Package Base Price &times; Group Size) + Transport Option Cost</strong></p>
+      <p>Formula: <strong>Total Cost = (Adults &times; Adult Price) + (Children &times; Child Price) + Transport Option Cost</strong></p>
     </section>
 
     <section class="estimator-layout" aria-label="Cost Calculation">
@@ -50,15 +50,43 @@
           <div class="form-group">
             <label for="packageSelect">Select Tour Package</label>
             <select id="packageSelect" name="package_id" required>
-              <option value="420">Redang Island Expedition — RM 420.00 / pax</option>
-              <option value="180">A'Famosa Heritage Tour — RM 180.00 / pax</option>
-              <option value="140">Batu Caves Pilgrimage — RM 140.00 / pax</option>
+              <option value="1" data-adult-price="420" data-child-price="280" data-daily-capacity="50" data-available-slots="20">
+                Redang Island Expedition — Adult RM 420.00 / Child RM 280.00
+              </option>
+              <option value="2" data-adult-price="180" data-child-price="120" data-daily-capacity="40" data-available-slots="12">
+                A'Famosa Heritage Tour — Adult RM 180.00 / Child RM 120.00
+              </option>
+              <option value="3" data-adult-price="140" data-child-price="95" data-daily-capacity="45" data-available-slots="0">
+                Batu Caves Pilgrimage — Adult RM 140.00 / Child RM 95.00
+              </option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="groupSize">Group Size (Number of Travelers)</label>
-            <input id="groupSize" name="group_size" type="number" min="1" value="2" required />
+            <label for="bookingDate">Preferred Booking / Departure Date</label>
+            <input id="bookingDate" name="booking_date" type="date" required />
+            <span class="field-error" id="bookingDateError" role="alert"></span>
+          </div>
+
+          <div class="capacity-summary" aria-live="polite">
+            <p class="daily-capacity"><strong>Daily Capacity:</strong> <span id="estimatorDailyCapacity">50</span> passengers</p>
+            <p class="availability-status status-available" id="estimatorAvailabilityRow">
+              <strong>Available Slots:</strong> <span id="estimatorAvailableSlots">20</span> passengers
+            </p>
+            <p><strong>Total Passengers Selected:</strong> <span id="totalPassengersCount">2</span></p>
+            <span class="field-error" id="capacityError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="adultCount">Number of Adults (Min 1)</label>
+            <input id="adultCount" name="adult_count" type="number" min="1" step="1" value="2" required />
+            <span class="field-error" id="adultCountError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="childCount">Number of Children (Min 0)</label>
+            <input id="childCount" name="child_count" type="number" min="0" step="1" value="0" required />
+            <span class="field-error" id="childCountError" role="alert"></span>
           </div>
 
           <div class="form-group">
@@ -77,10 +105,11 @@
       <!-- Itemized Breakdown Summary -->
       <article class="card" aria-live="polite">
         <h2>Estimated Cost Breakdown</h2>
-        <p>Package Subtotal: <strong>RM 840.00</strong></p>
-        <p>Transport Option Cost: <strong>RM 0.00</strong></p>
+        <p>Adult Subtotal (<span id="summaryAdultQty">2</span> &times; <span id="summaryAdultRate">RM 420.00</span>): <strong id="adultSubtotal">RM 840.00</strong></p>
+        <p>Child Subtotal (<span id="summaryChildQty">0</span> &times; <span id="summaryChildRate">RM 280.00</span>): <strong id="childSubtotal">RM 0.00</strong></p>
+        <p>Transport Option Cost: <strong id="transportCostDisplay">RM 0.00</strong></p>
         <hr />
-        <p class="total-amount">Estimated Total: <strong>RM 840.00</strong></p>
+        <p class="total-amount">Estimated Total: <strong id="estimatedTotal">RM 840.00</strong></p>
         <p class="note">Note: Estimate only. No booking is saved until you submit the Booking Form.</p>
         <a href="booking-form.html" class="btn-primary">Proceed to Booking</a>
       </article>
