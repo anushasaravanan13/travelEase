@@ -33,6 +33,10 @@ if (!$result) {
     die("Query failed: " . $conn->error);
 }
 
+echo '<a href="package_popularity.php?sort=popular">Most Popular</a> | ';
+echo '<a href="package_popularity.php?sort=least">Least Popular</a>';
+echo "<br><br>";
+
 echo "<h2>" . htmlspecialchars($heading) . "</h2>";
 
 if ($result->num_rows > 0) {
