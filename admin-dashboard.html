@@ -20,6 +20,7 @@
           <li><a href="packages.html">Manage Destinations &amp; Packages</a></li>
           <li><a href="#package-popularity">Package Popularity</a></li>
           <li><a href="#bookings-table">All Customer Bookings</a></li>
+          <li><a href="#capacity-management"> Maximum Passenger Capacity</a></li>
           <li><a href="index.html">Public Site View</a></li>
         </ul>
       </nav>
@@ -140,6 +141,82 @@
           </div>
         </section>
 
+
+
+<!-- Maximum Passengers Per Day Management -->
+<section id="capacity-management" class="table-section">
+  <h2>Maximum Passengers Per Day Management</h2>
+  <p>View and update the maximum number of passengers allowed for each tour package per day.</p>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Package Name</th>
+          <th>Maximum Passengers Per Day</th>
+          <th>Update Capacity</th>
+        </tr>
+      </thead>
+      <tbody id="capacityTable">
+        <tr>
+          <td>Redang Island Expedition</td>
+          <td class="capacity-value">50</td>
+          <td>
+            <input type="number" class="capacity-input"
+                   min="1" max="9999" value="50"
+                   aria-label="Redang maximum passengers">
+            <button type="button" onclick="updateCapacity(this)">
+              Update
+            </button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>A'Famosa Heritage Tour</td>
+          <td class="capacity-value">40</td>
+          <td>
+            <input type="number" class="capacity-input"
+                   min="1" max="9999" value="40"
+                   aria-label="A'Famosa maximum passengers">
+            <button type="button" onclick="updateCapacity(this)">
+              Update
+            </button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>Batu Caves Cultural Pilgrimage</td>
+          <td class="capacity-value">45</td>
+          <td>
+            <input type="number" class="capacity-input"
+                   min="1" max="9999" value="45"
+                   aria-label="Batu Caves maximum passengers">
+            <button type="button" onclick="updateCapacity(this)">
+              Update
+            </button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>Petronas Twin Towers &amp; KL City</td>
+          <td class="capacity-value">35</td>
+          <td>
+            <input type="number" class="capacity-input"
+                   min="1" max="9999" value="35"
+                   aria-label="KL City maximum passengers">
+            <button type="button" onclick="updateCapacity(this)">
+              Update
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p id="capacityMessage" role="status" aria-live="polite"></p>
+</section>
+
+
         <!-- All Bookings Management Table -->
         <section id="bookings-table" class="table-section" aria-label="Recent Customer Bookings">
           <h2>Recent Customer Bookings</h2>
@@ -200,6 +277,45 @@
         <p>TravelEase Admin Portal — Ashiraa Vacation Tours &amp; Travel</p>
       </footer>
     </div>
+  
   </div>
+
+  <!-- Maximum Passenger Capacity Function -->
+  <script>
+    // Update maximum passengers allowed per package per day
+    function updateCapacity(button) {
+        const row = button.closest("tr");
+
+        const capacityInput = row.querySelector(".capacity-input");
+        const capacityDisplay = row.querySelector(".capacity-value");
+
+        const newCapacity = Number(capacityInput.value);
+        const message = document.getElementById("capacityMessage");
+
+        // Validate the maximum passenger capacity
+        if (!Number.isInteger(newCapacity) ||
+            newCapacity < 1 ||
+            newCapacity > 9999) {
+
+            message.textContent =
+                "Please enter a valid capacity between 1 and 9999.";
+
+            message.style.color = "red";
+            return;
+        }
+
+        // Update the displayed capacity
+        capacityDisplay.textContent = newCapacity;
+
+        message.textContent =
+            "Maximum passenger capacity updated successfully!";
+
+        message.style.color = "green";
+    }
+  </script>
+
+</body>
+</html>
+
 </body>
 </html>
