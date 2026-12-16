@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Travel Cost Estimator — TravelEase</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="site-header">
     <div class="brand">
@@ -39,7 +41,8 @@
 
     <section class="page-header">
       <h1>Travel Cost Estimator</h1>
-      <p>Formula: <strong>Total Cost = (Package Base Price &times; Group Size) + Transport Option Cost</strong></p>
+      <p>Formula: <strong>Total Cost = (Adults &times; Adult Price) + (Children &times; Child Price) + Transport Option
+          Cost</strong></p>
     </section>
 
     <section class="estimator-layout" aria-label="Cost Calculation">
@@ -50,15 +53,47 @@
           <div class="form-group">
             <label for="packageSelect">Select Tour Package</label>
             <select id="packageSelect" name="package_id" required>
-              <option value="420">Redang Island Expedition — RM 420.00 / pax</option>
-              <option value="180">A'Famosa Heritage Tour — RM 180.00 / pax</option>
-              <option value="140">Batu Caves Pilgrimage — RM 140.00 / pax</option>
+              <option value="1" data-adult-price="420" data-child-price="280" data-daily-capacity="50"
+                data-available-slots="20">
+                Redang Island Expedition — Adult RM 420.00 / Child RM 280.00
+              </option>
+              <option value="2" data-adult-price="180" data-child-price="120" data-daily-capacity="40"
+                data-available-slots="12">
+                A'Famosa Heritage Tour — Adult RM 180.00 / Child RM 120.00
+              </option>
+              <option value="3" data-adult-price="140" data-child-price="95" data-daily-capacity="45"
+                data-available-slots="0">
+                Batu Caves Pilgrimage — Adult RM 140.00 / Child RM 95.00
+              </option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="groupSize">Group Size (Number of Travelers)</label>
-            <input id="groupSize" name="group_size" type="number" min="1" value="2" required />
+            <label for="bookingDate">Preferred Booking / Departure Date</label>
+            <input id="bookingDate" name="booking_date" type="date" required />
+            <span class="field-error" id="bookingDateError" role="alert"></span>
+          </div>
+
+          <div class="capacity-summary" aria-live="polite">
+            <p class="daily-capacity"><strong>Daily Capacity:</strong> <span id="estimatorDailyCapacity">50</span>
+              passengers</p>
+            <p class="availability-status status-available" id="estimatorAvailabilityRow">
+              <strong>Available Slots:</strong> <span id="estimatorAvailableSlots">20</span> passengers
+            </p>
+            <p><strong>Total Passengers Selected:</strong> <span id="totalPassengersCount">2</span></p>
+            <span class="field-error" id="capacityError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="adultCount">Number of Adults (Min 1)</label>
+            <input id="adultCount" name="adult_count" type="number" min="1" step="1" value="2" required />
+            <span class="field-error" id="adultCountError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="childCount">Number of Children (Min 0)</label>
+            <input id="childCount" name="child_count" type="number" min="0" step="1" value="0" required />
+            <span class="field-error" id="childCountError" role="alert"></span>
           </div>
 
           <div class="form-group">
@@ -77,18 +112,220 @@
       <!-- Itemized Breakdown Summary -->
       <article class="card" aria-live="polite">
         <h2>Estimated Cost Breakdown</h2>
-        <p>Package Subtotal: <strong>RM 840.00</strong></p>
-        <p>Transport Option Cost: <strong>RM 0.00</strong></p>
+        <p>Adult Subtotal (<span id="summaryAdultQty">2</span> &times; <span id="summaryAdultRate">RM 420.00</span>):
+          <strong id="adultSubtotal">RM 840.00</strong>
+        </p>
+        <p>Child Subtotal (<span id="summaryChildQty">0</span> &times; <span id="summaryChildRate">RM 280.00</span>):
+          <strong id="childSubtotal">RM 0.00</strong>
+        </p>
+        <p>Transport Option Cost: <strong id="transportCostDisplay">RM 0.00</strong></p>
         <hr />
-        <p class="total-amount">Estimated Total: <strong>RM 840.00</strong></p>
+        <p class="total-amount">Estimated Total: <strong id="estimatedTotal">RM 840.00</strong></p>
         <p class="note">Note: Estimate only. No booking is saved until you submit the Booking Form.</p>
         <a href="booking-form.html" class="btn-primary">Proceed to Booking</a>
       </article>
     </section>
   </main>
 
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Form & Input Elements
+      const form = document.getElementById("estimatorForm");
+      const packageSelect = document.getElementById("packageSelect");
+      const bookingDateInput = document.getElementById("bookingDate");
+      const adultInput = document.getElementById("adultCount");
+      const childInput = document.getElementById("childCount");
+      const transportSelect = document.getElementById("transportSelect");
+
+      // Error Display Elements
+      const dateError = document.getElementById("bookingDateError");
+      const capacityError = document.getElementById("capacityError");
+      const adultError = document.getElementById("adultCountError");
+      const childError = document.getElementById("childCountError");
+
+      // Summary & Capacity Display Elements
+      const dailyCapacitySpan = document.getElementById("estimatorDailyCapacity");
+      const availableSlotsSpan = document.getElementById("estimatorAvailableSlots");
+      const totalPassengersSpan = document.getElementById("totalPassengersCount");
+      const summaryAdultQty = document.getElementById("summaryAdultQty");
+      const summaryAdultRate = document.getElementById("summaryAdultRate");
+      const adultSubtotalEl = document.getElementById("adultSubtotal");
+      const summaryChildQty = document.getElementById("summaryChildQty");
+      const summaryChildRate = document.getElementById("summaryChildRate");
+      const childSubtotalEl = document.getElementById("childSubtotal");
+      const transportCostDisplay = document.getElementById("transportCostDisplay");
+      const estimatedTotalEl = document.getElementById("estimatedTotal");
+
+      // Helper: Format YYYY-MM-DD in local time
+      function formatLocalDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      // Set min (today) and max (1 year from today) on the date picker
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const oneYearLater = new Date(today);
+      oneYearLater.setFullYear(today.getFullYear() + 1);
+
+      bookingDateInput.min = formatLocalDate(today);
+      bookingDateInput.max = formatLocalDate(oneYearLater);
+
+      // --- Booking Date Validation ---
+      function validateDate() {
+        const val = bookingDateInput.value;
+        if (!val) {
+          dateError.textContent = "Please select a valid departure date.";
+          return false;
+        }
+
+        // Parse YYYY-MM-DD safely in local timezone
+        const [y, m, d] = val.split("-").map(Number);
+        const selectedDate = new Date(y, m - 1, d);
+
+        if (selectedDate < today) {
+          dateError.textContent = "Please select a booking date that is not in the past.";
+          return false;
+        }
+        if (selectedDate > oneYearLater) {
+          dateError.textContent = "Booking dates cannot be more than one year from today.";
+          return false;
+        }
+
+        dateError.textContent = "";
+        return true;
+      }
+
+      // --- Adult & Child Ticket Validation ---
+      function isWholeNumber(value) {
+        // Checks that input is not empty and matches digits only (no decimals, no negatives)
+        return /^\d+$/.test(value.trim());
+      }
+
+      function validatePassengers() {
+        let isValid = true;
+        const adultRaw = adultInput.value;
+        const childRaw = childInput.value;
+
+        // Validate Adults (Minimum 1, whole number, not empty)
+        if (!adultRaw.trim()) {
+          adultError.textContent = "Adult count cannot be empty.";
+          isValid = false;
+        } else if (!isWholeNumber(adultRaw) || Number(adultRaw) < 1) {
+          adultError.textContent = "Please enter at least 1 adult (whole numbers only).";
+          isValid = false;
+        } else {
+          adultError.textContent = "";
+        }
+
+        // Validate Children (Minimum 0, whole number, not empty)
+        if (!childRaw.trim()) {
+          childError.textContent = "Child count cannot be empty (enter 0 if none).";
+          isValid = false;
+        } else if (!isWholeNumber(childRaw) || Number(childRaw) < 0) {
+          childError.textContent = "Child count must be 0 or a positive whole number.";
+          isValid = false;
+        } else {
+          childError.textContent = "";
+        }
+
+        return isValid;
+      }
+
+      // --- Maximum Passengers Per Day Validation ---
+      function validateCapacity() {
+        const selectedOption = packageSelect.options[packageSelect.selectedIndex];
+        const dailyCapacity = Number(selectedOption.dataset.dailyCapacity);
+        const availableSlots = Number(selectedOption.dataset.availableSlots);
+
+        // Update UI display for selected package capacity
+        dailyCapacitySpan.textContent = dailyCapacity;
+        availableSlotsSpan.textContent = availableSlots;
+
+        const adults = isWholeNumber(adultInput.value) ? Number(adultInput.value) : 0;
+        const children = isWholeNumber(childInput.value) ? Number(childInput.value) : 0;
+        const totalPassengers = adults + children;
+
+        totalPassengersSpan.textContent = totalPassengers;
+
+        if (totalPassengers > availableSlots) {
+          capacityError.textContent = `Sorry, only ${availableSlots} passenger slots are available for this package on the selected date.`;
+          return false;
+        }
+
+        capacityError.textContent = "";
+        return true;
+      }
+
+      // --- Update Cost Breakdown Summary ---
+      function updateCostBreakdown() {
+        const selectedOption = packageSelect.options[packageSelect.selectedIndex];
+        const adultPrice = Number(selectedOption.dataset.adultPrice);
+        const childPrice = Number(selectedOption.dataset.childPrice);
+        const transportCost = Number(transportSelect.value);
+
+        const adults = isWholeNumber(adultInput.value) ? Number(adultInput.value) : 0;
+        const children = isWholeNumber(childInput.value) ? Number(childInput.value) : 0;
+
+        const adultSub = adults * adultPrice;
+        const childSub = children * childPrice;
+        const total = adultSub + childSub + transportCost;
+
+        summaryAdultQty.textContent = adults;
+        summaryAdultRate.textContent = `RM ${adultPrice.toFixed(2)}`;
+        adultSubtotalEl.textContent = `RM ${adultSub.toFixed(2)}`;
+
+        summaryChildQty.textContent = children;
+        summaryChildRate.textContent = `RM ${childPrice.toFixed(2)}`;
+        childSubtotalEl.textContent = `RM ${childSub.toFixed(2)}`;
+
+        transportCostDisplay.textContent = `RM ${transportCost.toFixed(2)}`;
+        estimatedTotalEl.textContent = `RM ${total.toFixed(2)}`;
+      }
+
+      // Run all validations & updates together
+      function runAllChecks() {
+        const validPassengers = validatePassengers();
+        const validCapacity = validateCapacity();
+        updateCostBreakdown();
+        return validPassengers && validCapacity;
+      }
+
+      // Real-time event listeners (Requirement 2, Task 7)
+      packageSelect.addEventListener("change", runAllChecks);
+      bookingDateInput.addEventListener("change", () => {
+        validateDate();
+        validateCapacity();
+      });
+      adultInput.addEventListener("input", runAllChecks);
+      childInput.addEventListener("input", runAllChecks);
+      transportSelect.addEventListener("change", updateCostBreakdown);
+
+      // Form submission handler (Requirement 1, Task 6 & Requirement 2, Task 4)
+      form.addEventListener("submit", (e) => {
+        const isDateValid = validateDate();
+        const arePassengersValid = validatePassengers();
+        const isCapacityValid = validateCapacity();
+
+        if (!isDateValid || !arePassengersValid || !isCapacityValid) {
+          e.preventDefault(); // Stop form submission if anything fails
+        } else {
+          e.preventDefault(); // Keep preventDefault here if this page only calculates estimates
+          updateCostBreakdown();
+        }
+      });
+
+      // Initialize values on page load
+      runAllChecks();
+    });
+  </script>
+
   <footer class="site-footer">
     <p>&copy; 2026 TravelEase — Ashiraa Vacation Tours &amp; Travel.</p>
   </footer>
 </body>
+
 </html>

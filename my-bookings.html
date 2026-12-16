@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Bookings — TravelEase</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <header class="site-header">
     <div class="brand">
@@ -38,7 +40,8 @@
 
     <section class="page-header">
       <h1>My Bookings</h1>
-      <p>View your reservation status, update pre-departure passenger details, or download your PDF confirmation receipt.</p>
+      <p>View your reservation status, update pre-departure passenger details, or download your PDF confirmation
+        receipt.</p>
     </section>
 
     <section class="table-section" aria-label="Customer Bookings Table">
@@ -49,7 +52,8 @@
               <th>Booking Ref</th>
               <th>Tour Package</th>
               <th>Travel Date</th>
-              <th>Group Size</th>
+              <th>Passengers (Adult / Child)</th>
+              <th>Ticket Rates</th>
               <th>Estimated Cost</th>
               <th>Status</th>
               <th>Actions</th>
@@ -59,9 +63,16 @@
             <tr>
               <td>#TE-MY-9042</td>
               <td>Redang Island Expedition</td>
-              <td>2026-11-02</td>
-              <td>3 Pax</td>
-              <td>RM 1,260.00</td>
+              <td>2026-12-28</td>
+              <td>
+                <span class="pax-breakdown">2 Adults, 1 Child</span>
+                <small class="pax-total">(3 Pax Total)</small>
+              </td>
+              <td>
+                <span class="rate-adult">Adult: RM 420.00</span><br />
+                <span class="rate-child">Child: RM 280.00</span>
+              </td>
+              <td>RM 1,120.00</td>
               <td><span class="status-confirmed">Confirmed</span></td>
               <td>
                 <a href="booking-form.html">Edit Details</a> |
@@ -71,9 +82,16 @@
             <tr>
               <td>#TE-MY-8819</td>
               <td>A'Famosa Heritage Tour</td>
-              <td>2026-11-08</td>
-              <td>2 Pax</td>
-              <td>RM 360.00</td>
+              <td>2027-01-15</td>
+              <td>
+                <span class="pax-breakdown">1 Adult, 1 Child</span>
+                <small class="pax-total">(2 Pax Total)</small>
+              </td>
+              <td>
+                <span class="rate-adult">Adult: RM 180.00</span><br />
+                <span class="rate-child">Child: RM 120.00</span>
+              </td>
+              <td>RM 300.00</td>
               <td><span class="status-pending">Pending</span></td>
               <td>
                 <a href="booking-form.html">Edit Details</a> |
@@ -86,8 +104,77 @@
     </section>
   </main>
 
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const rows = document.querySelectorAll("tbody tr");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const oneYearLater = new Date(today);
+      oneYearLater.setFullYear(today.getFullYear() + 1);
+
+      function parseLocalDate(dateStr) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+        if (!match) return null;
+        const year = Number(match[1]);
+        const month = Number(match[2]) - 1;
+        const day = Number(match[3]);
+        return new Date(year, month, day);
+      }
+
+      rows.forEach((row) => {
+        const cells = row.querySelectorAll("td");
+        if (cells.length < 8) return;
+
+        const travelDateText = cells[2].textContent.trim();
+        const paxText = cells[3].textContent;
+        const editLink = row.querySelector('a[href="booking-form.html"]');
+        const cancelBtn = Array.from(row.querySelectorAll("button")).find((btn) =>
+          btn.textContent.toLowerCase().includes("cancel")
+        );
+
+        const travelDate = parseLocalDate(travelDateText);
+        const isDateInRange =
+          travelDate !== null && travelDate >= today && travelDate <= oneYearLater;
+
+        // Extract adult and child counts if present in the passenger cell
+        const adultMatch = /(\d+)\s+Adult/i.exec(paxText);
+        const childMatch = /(\d+)\s+Child/i.exec(paxText);
+        const adults = adultMatch ? Number(adultMatch[1]) : 0;
+        const children = childMatch ? Number(childMatch[1]) : 0;
+        const hasValidPax =
+          Number.isInteger(adults) &&
+          adults >= 1 &&
+          Number.isInteger(children) &&
+          children >= 0;
+
+        if (editLink) {
+          editLink.addEventListener("click", (e) => {
+            if (!isDateInRange) {
+              e.preventDefault();
+              alert("This booking's travel date is outside the allowed one-year window.");
+              return;
+            }
+            if (!hasValidPax) {
+              e.preventDefault();
+              alert("Invalid passenger count on this booking (at least 1 adult required).");
+            }
+          });
+        }
+
+        if (cancelBtn) {
+          cancelBtn.addEventListener("click", () => {
+            const ref = cells[0].textContent.trim();
+            alert(`Cancellation request noted for booking ${ref}.`);
+          });
+        }
+      });
+    });
+  </script>
+
   <footer class="site-footer">
     <p>&copy; 2026 TravelEase — Payment is settled offline directly with Ashiraa Vacation Tours &amp; Travel.</p>
   </footer>
 </body>
+
 </html>
