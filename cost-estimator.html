@@ -39,7 +39,7 @@
 
     <section class="page-header">
       <h1>Travel Cost Estimator</h1>
-      <p>Formula: <strong>Total Cost = (Package Base Price &times; Group Size) + Transport Option Cost</strong></p>
+      <p>Formula: <strong>Total Cost = (Adult Price &times; Adults) + (Child Price &times; Children) + Transport Option Cost</strong></p>
     </section>
 
     <section class="estimator-layout" aria-label="Cost Calculation">
@@ -48,17 +48,31 @@
         <h2>Trip Parameters</h2>
         <form id="estimatorForm">
           <div class="form-group">
-            <label for="packageSelect">Select Tour Package</label>
+            <label for="packageSelect">Select Tour Package (Adult)</label>
             <select id="packageSelect" name="package_id" required>
-              <option value="420">Redang Island Expedition — RM 420.00 / pax</option>
-              <option value="180">A'Famosa Heritage Tour — RM 180.00 / pax</option>
-              <option value="140">Batu Caves Pilgrimage — RM 140.00 / pax</option>
+              <option value="420" data-child-price="290">Redang Island Expedition — RM 420.00 / adult</option>
+              <option value="180" data-child-price="120">A'Famosa Heritage Tour — RM 180.00 / adult</option>
+              <option value="140" data-child-price="95">Batu Caves Pilgrimage — RM 140.00 / adult</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="groupSize">Group Size (Number of Travelers)</label>
-            <input id="groupSize" name="group_size" type="number" min="1" value="2" required />
+            <label for="childPackageSelect">Child Ticket Price</label>
+            <select id="childPackageSelect" name="child_package_id" required>
+              <option value="290">Redang Island Expedition — RM 290.00 / child</option>
+              <option value="120">A'Famosa Heritage Tour — RM 120.00 / child</option>
+              <option value="95">Batu Caves Pilgrimage — RM 95.00 / child</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="adultCount">Number of Adults</label>
+            <input id="adultCount" name="adult_count" type="number" min="1" value="2" required />
+          </div>
+
+          <div class="form-group">
+            <label for="childCount">Number of Children</label>
+            <input id="childCount" name="child_count" type="number" min="0" value="0" required />
           </div>
 
           <div class="form-group">
@@ -77,7 +91,8 @@
       <!-- Itemized Breakdown Summary -->
       <article class="card" aria-live="polite">
         <h2>Estimated Cost Breakdown</h2>
-        <p>Package Subtotal: <strong id="packageSubtotal">RM 840.00</strong></p>
+        <p>Adult Subtotal: <strong id="adultSubtotal">RM 840.00</strong></p>
+        <p>Child Subtotal: <strong id="childSubtotal">RM 0.00</strong></p>
         <p>Transport Option Cost: <strong id="transportCost">RM 0.00</strong></p>
         <hr />
         <p class="total-amount">Estimated Total: <strong id="estimatedTotal">RM 840.00</strong></p>
@@ -94,10 +109,13 @@
   <script>
     const estimatorForm = document.getElementById("estimatorForm");
     const packageSelect = document.getElementById("packageSelect");
-    const groupSizeInput = document.getElementById("groupSize");
+    const childPackageSelect = document.getElementById("childPackageSelect");
+    const adultCountInput = document.getElementById("adultCount");
+    const childCountInput = document.getElementById("childCount");
     const transportSelect = document.getElementById("transportSelect");
 
-    const packageSubtotalEl = document.getElementById("packageSubtotal");
+    const adultSubtotalEl = document.getElementById("adultSubtotal");
+    const childSubtotalEl = document.getElementById("childSubtotal");
     const transportCostEl = document.getElementById("transportCost");
     const estimatedTotalEl = document.getElementById("estimatedTotal");
     const proceedBookingBtn = document.getElementById("proceedBookingBtn");
@@ -109,25 +127,39 @@
       });
     }
 
+    // Segerakkan pilihan pakej dewasa & kanak-kanak secara automatik
+    packageSelect.addEventListener("change", function () {
+      childPackageSelect.selectedIndex = packageSelect.selectedIndex;
+    });
+
+    childPackageSelect.addEventListener("change", function () {
+      packageSelect.selectedIndex = childPackageSelect.selectedIndex;
+    });
+
     function calculateEstimate() {
-      const basePrice = parseFloat(packageSelect.value) || 0;
-      const groupSize = Math.max(1, parseInt(groupSizeInput.value, 10) || 1);
+      const adultPrice = parseFloat(packageSelect.value) || 0;
+      const childPrice = parseFloat(childPackageSelect.value) || 0;
+      const adultCount = Math.max(1, parseInt(adultCountInput.value, 10) || 1);
+      const childCount = Math.max(0, parseInt(childCountInput.value, 10) || 0);
       const transportCost = parseFloat(transportSelect.value) || 0;
 
-      // Pastikan input groupSize tidak kurang dari 1
-      groupSizeInput.value = groupSize;
+      adultCountInput.value = adultCount;
+      childCountInput.value = childCount;
 
-      const packageSubtotal = basePrice * groupSize;
-      const totalCost = packageSubtotal + transportCost;
+      const adultSubtotal = adultPrice * adultCount;
+      const childSubtotal = childPrice * childCount;
+      const totalCost = adultSubtotal + childSubtotal + transportCost;
 
-      packageSubtotalEl.textContent = formatRM(packageSubtotal);
+      adultSubtotalEl.textContent = formatRM(adultSubtotal);
+      childSubtotalEl.textContent = formatRM(childSubtotal);
       transportCostEl.textContent = formatRM(transportCost);
       estimatedTotalEl.textContent = formatRM(totalCost);
 
-    
       const params = new URLSearchParams({
-        package_price: basePrice,
-        group_size: groupSize,
+        adult_price: adultPrice,
+        child_price: childPrice,
+        adult_count: adultCount,
+        child_count: childCount,
         transport_cost: transportCost,
         total: totalCost
       });
@@ -139,7 +171,6 @@
       calculateEstimate();
     });
 
-  
     calculateEstimate();
   </script>
 </body>
