@@ -1,0 +1,247 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #2b3036;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Kad utama 2 kolum */
+.login-wrapper {
+    width: 100%;
+    max-width: 960px;
+    min-height: 580px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    display: grid;
+    grid-template-columns: 44% 56%;
+    overflow: hidden;
+    padding: 14px;
+    gap: 14px;
+}
+
+/* ===== Kolum Kiri: Gambar Pantai ===== */
+.hero-panel {
+    border-radius: 14px;
+    background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.12), rgba(3, 55, 82, 0.68)),
+        url("images/image.png") center / cover no-repeat;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #ffffff;
+}
+
+.hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hero-pill,
+.hero-rating {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #1f2937;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.hero-bottom h1 {
+    font-size: 1.85rem;
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== Kolum Kanan: Borang ===== */
+.form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 36px;
+}
+
+.site-header {
+    margin-bottom: 18px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Logo baharu (saiz sama seperti kotak ikon asal) */
+.brand-icon {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    flex-shrink: 0;
+    display: block;
+}
+
+.brand-logo {
+    display: block;
+    text-decoration: none;
+    color: #245178;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.brand-tagline {
+    display: block;
+    font-size: 0.7rem;
+    color: #6b7280;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+main h2 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 22px;
+    line-height: 1.4;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.password-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.password-row label {
+    margin-bottom: 0;
+}
+
+.forgot-link {
+    font-size: 0.78rem;
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #eef1f5;
+    font-size: 0.9rem;
+    color: #111827;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+    background-color: #ffffff;
+    border-color: #245178;
+}
+
+button[type="submit"] {
+    margin-top: 22px;
+    height: 44px;
+    width: 100%;
+    background-color: #245178;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button[type="submit"]:hover {
+    background-color: #1b3d5a;
+}
+
+.signup-box {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.8rem;
+}
+
+.signup-box h4 {
+    font-weight: 400;
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+.signup-box a {
+    color: #245178;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-box a:hover {
+    text-decoration: underline;
+}
+
+/* Responsif untuk skrin kecil */
+@media (max-width: 768px) {
+    .login-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+    }
+
+    .hero-panel {
+        min-height: 220px;
+    }
+
+    .form-panel {
+        padding: 20px 14px;
+    }
+}
