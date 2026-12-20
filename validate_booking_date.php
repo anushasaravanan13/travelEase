@@ -3,11 +3,18 @@ date_default_timezone_set('Asia/Kuala_Lumpur');
 function validateBookingDate($bookingDate) {
 
     // Check whether the date is in the correct format
-    $date = DateTime::createFromFormat('Y-m-d', $bookingDate);
+    $date = DateTime::createFromFormat('!Y-m-d', $bookingDate);
+$errors = DateTime::getLastErrors();
 
-    if (!$date || $date->format('Y-m-d') !== $bookingDate) {
-        return "Invalid booking date format.";
-    }
+if (
+    !$date ||
+    ($errors !== false &&
+    ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) ||
+    $date->format('Y-m-d') !== $bookingDate
+) {
+    return "Invalid booking date format.";
+}
+   
 
     // Get today's date
     $today = new DateTime('today');
