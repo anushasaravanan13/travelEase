@@ -38,13 +38,13 @@ function validatePassengerCapacity($conn, $packageId, $departureDate, $adults, $
 
     $dailyCapacity = (int)$package['max_passengers_per_day'];
 
-    // Count existing confirmed passengers
+    // Count existing pending and confirmed passengers
     $bookingSql = "SELECT COALESCE(SUM(adult_count + child_count), 0)
                    AS passengers_booked
                    FROM bookings
                    WHERE package_id = ?
                    AND departure_date = ?
-                   AND booking_status = 'CONFIRMED'";
+                   AND booking_status IN ('PENDING' , 'CONFIRMED')";
 
     $stmt = $conn->prepare($bookingSql);
     $stmt->bind_param("is", $packageId, $departureDate);
