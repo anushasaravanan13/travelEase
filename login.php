@@ -8,7 +8,7 @@ if (is_logged_in()) {
     $user = current_user();
 
     if (strtoupper($user['role']) === 'ADMIN') {
-        header('Location: admin-dashboard.html');
+        header('Location: admin-dashboard.php');
     } else {
         header('Location: index.html');
     }

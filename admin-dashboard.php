@@ -15,6 +15,187 @@ if (strtoupper($user['role']) !== 'ADMIN') {
 
 require_once 'db.php';
 
+$capacityMessage = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['update_capacity'])) {
+
+    $packageId = (int)($_POST['package_id'] ?? 0);
+    $newCapacity = filter_var(
+        $_POST['new_capacity'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if ($packageId < 1 || $newCapacity === false ||
+        $newCapacity === null || $newCapacity < 1 ||
+        $newCapacity > 9999) {
+
+        $capacityMessage = "Please enter a valid capacity between 1 and 9999.";
+
+    } else {
+        // Check existing bookings before reducing capacity.
+        $check = $conn->prepare("
+            SELECT departure_date
+            FROM bookings
+            WHERE package_id = ?
+              AND booking_status IN ('PENDING', 'CONFIRMED')
+            GROUP BY departure_date
+            HAVING SUM(adult_count + child_count) > ?
+            LIMIT 1
+        ");
+
+        $check->bind_param("ii", $packageId, $newCapacity);
+        $check->execute();
+
+        if ($check->get_result()->num_rows > 0) {
+            $capacityMessage =
+                "Cannot reduce capacity below the number of existing passengers.";
+        } else {
+            $update = $conn->prepare("
+                UPDATE tour_packages
+                SET max_passengers_per_day = ?
+                WHERE package_id = ?
+            ");
+
+            $update->bind_param("ii", $newCapacity, $packageId);
+
+            if ($update->execute() && $update->affected_rows >= 0) {
+                $capacityMessage = "Capacity updated successfully!";
+            } else {
+                $capacityMessage = "Unable to update capacity.";
+            }
+
+            $update->close();
+        }
+
+        $check->close();
+    }
+}
+
+// Handle booking status updates
+if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['update_booking_status'])) {
+
+    $bookingId = (int)($_POST['booking_id'] ?? 0);
+    $newStatus = strtoupper(trim($_POST['new_status'] ?? ''));
+
+    $allowedStatuses = ['PENDING', 'CONFIRMED', 'CANCELLED'];
+
+    if ($bookingId < 1 || !in_array($newStatus, $allowedStatuses, true)) {
+        $bookingMessage = "Invalid booking or status.";
+    } else {
+        try {
+            $conn->begin_transaction();
+
+            // Find the booking details.
+            $stmt = $conn->prepare("
+                SELECT package_id
+                FROM bookings
+                WHERE booking_id = ?
+            ");
+            $stmt->bind_param("i", $bookingId);
+            $stmt->execute();
+            $bookingInfo = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$bookingInfo) {
+                throw new Exception("Booking not found.");
+            }
+
+            $packageId = (int)$bookingInfo['package_id'];
+
+            // Lock the package to prevent simultaneous capacity changes.
+            $stmt = $conn->prepare("
+                SELECT max_passengers_per_day
+                FROM tour_packages
+                WHERE package_id = ?
+                AND is_active = 1
+                FOR UPDATE
+            ");
+            $stmt->bind_param("i", $packageId);
+            $stmt->execute();
+            $package = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$package) {
+                throw new Exception("Package not found or inactive.");
+            }
+
+            // Get the latest booking details.
+            $stmt = $conn->prepare("
+                SELECT package_id, departure_date, adult_count,
+                       child_count, booking_status
+                FROM bookings
+                WHERE booking_id = ?
+                FOR UPDATE
+            ");
+            $stmt->bind_param("i", $bookingId);
+            $stmt->execute();
+            $booking = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (!$booking || (int)$booking['package_id'] !== $packageId) {
+                throw new Exception("Booking details could not be verified.");
+            }
+
+            // Check capacity when activating a booking.
+            if (in_array($newStatus, ['PENDING', 'CONFIRMED'], true)) {
+
+                $stmt = $conn->prepare("
+                    SELECT COALESCE(SUM(adult_count + child_count), 0)
+                    AS passengers_booked
+                    FROM bookings
+                    WHERE package_id = ?
+                    AND departure_date = ?
+                    AND booking_status IN ('PENDING', 'CONFIRMED')
+                    AND booking_id <> ?
+                ");
+
+                $stmt->bind_param(
+                    "isi",
+                    $packageId,
+                    $booking['departure_date'],
+                    $bookingId
+                );
+
+                $stmt->execute();
+                $result = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                $alreadyBooked = (int)$result['passengers_booked'];
+                $requested = (int)$booking['adult_count']
+                           + (int)$booking['child_count'];
+
+                if ($alreadyBooked + $requested >
+                    (int)$package['max_passengers_per_day']) {
+
+                    throw new Exception(
+                        "Cannot activate booking. Daily passenger capacity would be exceeded."
+                    );
+                }
+            }
+
+            // Update the booking status.
+            $stmt = $conn->prepare("
+                UPDATE bookings
+                SET booking_status = ?
+                WHERE booking_id = ?
+            ");
+            $stmt->bind_param("si", $newStatus, $bookingId);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+            $bookingMessage = "Booking status updated successfully!";
+
+        } catch (Exception $e) {
+            $conn->rollback();
+            $bookingMessage = $e->getMessage();
+        }
+    }
+}
+
 // Dashboard statistics
 $totalBookings = $conn->query(
     "SELECT COUNT(*) AS total FROM bookings"
@@ -35,6 +216,7 @@ $totalCustomers = $conn->query(
 // All customer bookings
 $bookings = $conn->query("
     SELECT
+        b.booking_id,
         b.booking_reference,
         u.full_name,
         p.title,
@@ -48,7 +230,12 @@ $bookings = $conn->query("
     INNER JOIN tour_packages p ON b.package_id = p.package_id
     ORDER BY b.created_at DESC
 ");
-
+// Get tour package capacities
+$capacities = $conn->query("
+    SELECT package_id, title, max_passengers_per_day
+    FROM tour_packages
+    ORDER BY package_id ASC
+");
 // Package popularity
 $popularity = $conn->query("
     SELECT
@@ -91,7 +278,7 @@ $lessPopularPackages = array_reverse($popularPackages);
       </div>
       <nav>
         <ul class="sidebar-nav">
-          <li><a href="admin-dashboard.html" aria-current="page">Dashboard Overview</a></li>
+          <li><a href="admin-dashboard.php" aria-current="page">Dashboard Overview</a></li>
           <li><a href="packages.html">Manage Destinations &amp; Packages</a></li>
           <li><a href="#package-popularity">Package Popularity</a></li>
           <li><a href="#bookings-table">All Customer Bookings</a></li>
@@ -108,7 +295,7 @@ $lessPopularPackages = array_reverse($popularPackages);
           <button type="button" id="menuToggle" aria-label="Toggle Sidebar">☰</button>
           <nav aria-label="Breadcrumb">
             <ol class="breadcrumb">
-              <li><a href="admin-dashboard.html">Admin</a></li>
+              <li><a href="admin-dashboard.php">Admin</a></li>
               <li aria-current="page">Operations &amp; Bookings Overview</li>
             </ol>
           </nav>
@@ -116,7 +303,7 @@ $lessPopularPackages = array_reverse($popularPackages);
         <div class="topbar-right">
           <span class="role-badge">Role: Administrator</span>
           <button type="button" class="btn-primary">Export PDF Report</button>
-          <a href="index.html" class="btn-secondary">Logout</a>
+          <a href="logout.php" class="btn-secondary">Logout</a>
         </div>
       </header>
 
@@ -219,8 +406,6 @@ $lessPopularPackages = array_reverse($popularPackages);
                       <th>Category</th>
                     </tr>
                   </thead>
-                  <tbody id="lessPopularPackagesList">
-                
 <tbody id="lessPopularPackagesList">
     <?php if (!empty($lessPopularPackages)): ?>
         <?php foreach (array_slice($lessPopularPackages, 0, 3) as $index => $package): ?>
@@ -249,9 +434,6 @@ $lessPopularPackages = array_reverse($popularPackages);
             </article>
           </div>
         </section>
-
-
-
 <!-- Maximum Passengers Per Day Management -->
 <section id="capacity-management" class="table-section">
   <h2>Maximum Passengers Per Day Management</h2>
@@ -266,66 +448,44 @@ $lessPopularPackages = array_reverse($popularPackages);
           <th>Update Capacity</th>
         </tr>
       </thead>
-      <tbody id="capacityTable">
-        <tr>
-          <td>Redang Island Expedition</td>
-          <td class="capacity-value">50</td>
-          <td>
-            <input type="number" class="capacity-input"
-                   min="1" max="50" value="50"
-                   aria-label="Redang maximum passengers">
-            <button type="button" onclick="updateCapacity(this)">
-              Update
-            </button>
-          </td>
-        </tr>
+<tbody id="capacityTable">
+    <?php if ($capacities && $capacities->num_rows > 0): ?>
+        <?php while ($package = $capacities->fetch_assoc()): ?>
+            <tr>
+                <td>
+                    <?= htmlspecialchars($package['title']) ?>
+                </td>
+                <td class="capacity-value">
+                    <?= (int)$package['max_passengers_per_day'] ?>
+                </td>
+                <td>
+                    <form method="POST" action="admin-dashboard.php#capacity-management">
 
+                        <input  type="hidden" name="update_capacity"  value="1" >
+                        <input type="hidden" name="package_id" value="<?= (int)$package['package_id'] ?>" >
+                        <input type="number" name="new_capacity"   class="capacity-input" min="1" max="9999"   value="<?= (int)$package['max_passengers_per_day'] ?>" required >
+                        <button type="submit"> Update </button>
+                    </form>
+                </td>
+            </tr>
+        <?php endwhile; ?>
+    <?php else: ?>
         <tr>
-          <td>A'Famosa Heritage Tour</td>
-          <td class="capacity-value">50</td>
-          <td>
-            <input type="number" class="capacity-input"
-                   min="1" max="50" value="50"
-                   aria-label="A'Famosa maximum passengers">
-            <button type="button" onclick="updateCapacity(this)">
-              Update
-            </button>
-          </td>
+            <td colspan="3">No packages found.</td>
         </tr>
-
-        <tr>
-          <td>Batu Caves Cultural Pilgrimage</td>
-          <td class="capacity-value">50</td>
-          <td>
-            <input type="number" class="capacity-input"
-                   min="1" max="50" value="50"
-                   aria-label="Batu Caves maximum passengers">
-            <button type="button" onclick="updateCapacity(this)">
-              Update
-            </button>
-          </td>
-        </tr>
-
-        <tr>
-          <td>Petronas Twin Towers &amp; KL City</td>
-          <td class="capacity-value">50</td>
-          <td>
-            <input type="number" class="capacity-input"
-                   min="1" max="50" value="50"
-                   aria-label="KL City maximum passengers">
-            <button type="button" onclick="updateCapacity(this)">
-              Update
-            </button>
-          </td>
-        </tr>
-      </tbody>
+    <?php endif; ?>
+</tbody>
     </table>
   </div>
 
-  <p id="capacityMessage" role="status" aria-live="polite"></p>
+  <p id="capacityMessage" role="status" aria-live="polite">
+    <?= htmlspecialchars($capacityMessage) ?>
+</p>
 </section>
 
-
+<p id="bookingMessage" role="status" aria-live="polite">
+    <?= htmlspecialchars($bookingMessage ?? '') ?>
+</p>
         <!-- All Bookings Management Table -->
         <section id="bookings-table" class="table-section" aria-label="Recent Customer Bookings">
           <h2>Recent Customer Bookings</h2>
@@ -343,40 +503,70 @@ $lessPopularPackages = array_reverse($popularPackages);
                   <th>Admin Action</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>#TE-MY-9042</td>
-                  <td>Datin Aliyah Razak</td>
-                  <td>Redang Island Expedition</td>
-                  <td>2026-12-28</td>
-                  <td>2 Adults, 1 Child</td>
-                  <td>RM 1,120.00</td>
-                  <td>Confirmed</td>
-                  <td>
-                    <select aria-label="Update status for #TE-MY-9042">
-                      <option value="PENDING">Pending</option>
-                      <option value="CONFIRMED" selected>Confirmed</option>
-                      <option value="CANCELLED">Cancelled</option>
-                    </select>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#TE-MY-8819</td>
-                  <td>Kevin Chong</td>
-                  <td>A'Famosa Heritage Tour</td>
-                  <td>2027-01-15</td>
-                  <td>1 Adult, 1 Child</td>
-                  <td>RM 300.00</td>
-                  <td>Pending</td>
-                  <td>
-                    <select aria-label="Update status for #TE-MY-8819">
-                      <option value="PENDING" selected>Pending</option>
-                      <option value="CONFIRMED">Confirmed</option>
-                      <option value="CANCELLED">Cancelled</option>
-                    </select>
-                  </td>
-                </tr>
-              </tbody>
+<tbody>
+    <?php if ($bookings && $bookings->num_rows > 0): ?>
+        <?php while ($booking = $bookings->fetch_assoc()): ?>
+            <tr>
+                <td>
+                    <?= htmlspecialchars($booking['booking_reference']) ?>
+                </td>
+                <td>
+                    <?= htmlspecialchars($booking['full_name']) ?>
+                </td>
+                <td>
+                    <?= htmlspecialchars($booking['title']) ?>
+                </td>
+                <td>
+                    <?= htmlspecialchars($booking['departure_date']) ?>
+                </td>
+                <td>
+                    <?= (int)$booking['adult_count'] ?> Adults,
+                    <?= (int)$booking['child_count'] ?> Children
+                </td>
+                <td>
+                    RM <?= number_format((float)$booking['total_amount'], 2) ?>
+                </td>
+                <td>
+                    <?= htmlspecialchars($booking['booking_status']) ?>
+              </td>
+<td>
+    <form method="POST" action="admin-dashboard.php#bookings-table">
+
+        <input type="hidden" name="update_booking_status" value="1" >
+
+        <input type="hidden" name="booking_id" value="<?= (int)$booking['booking_id'] ?>" >
+
+        <select name="new_status" required>
+            <option value="PENDING"
+                <?= $booking['booking_status'] === 'PENDING' ? 'selected' : '' ?>>
+                Pending
+            </option>
+
+            <option value="CONFIRMED"
+                <?= $booking['booking_status'] === 'CONFIRMED' ? 'selected' : '' ?>>
+                Confirmed
+            </option>
+
+            <option value="CANCELLED"
+                <?= $booking['booking_status'] === 'CANCELLED' ? 'selected' : '' ?>>
+                Cancelled
+            </option>
+        </select>
+
+        <button type="submit">Update</button>
+
+    </form>
+</td>
+
+            </tr>
+        <?php endwhile; ?>
+    <?php else: ?>
+        <tr>
+            <td colspan="8">No bookings found.</td>
+        </tr>
+    <?php endif; ?>
+</tbody>
+
             </table>
           </div>
         </section>
@@ -388,43 +578,5 @@ $lessPopularPackages = array_reverse($popularPackages);
     </div>
   
   </div>
-
-  <!-- Maximum Passenger Capacity Function -->
-  <script>
-    // Update maximum passengers allowed per package per day
-    function updateCapacity(button) {
-        const row = button.closest("tr");
-
-        const capacityInput = row.querySelector(".capacity-input");
-        const capacityDisplay = row.querySelector(".capacity-value");
-
-        const newCapacity = Number(capacityInput.value);
-        const message = document.getElementById("capacityMessage");
-
-        // Validate the maximum passenger capacity
-        if (!Number.isInteger(newCapacity) ||
-            newCapacity < 1 ||
-            newCapacity > 50) {
-
-            message.textContent =
-                "Please enter a valid capacity between 1 and 9999.";
-
-            message.style.color = "red";
-            return;
-        }
-
-        // Update the displayed capacity
-        capacityDisplay.textContent = newCapacity;
-
-        message.textContent =
-            "Maximum passenger capacity updated successfully!";
-
-        message.style.color = "green";
-    }
-  </script>
-
-</body>
-</html>
-
 </body>
 </html>
